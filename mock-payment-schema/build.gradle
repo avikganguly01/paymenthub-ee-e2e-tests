@@ -58,29 +58,15 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
 
-    // Camel
-    implementation 'org.apache.camel.springboot:camel-spring-boot-starter'
-    implementation 'org.apache.camel:camel-jackson'
-    implementation 'org.apache.camel:camel-http'
-    implementation 'org.apache.camel:camel-rest'
-    implementation 'org.apache.camel:camel-jsonpath'
-    implementation 'org.apache.camel:camel-bean'
-    implementation 'org.apache.camel:camel-log'
-
     implementation 'io.camunda:zeebe-client-java'
 
-    implementation 'com.google.code.gson:gson'
+    // the callback client (CallbackClientConfiguration); it came in through camel-http before
+    implementation 'org.apache.httpcomponents.client5:httpclient5'
     implementation 'org.json:json'
-    implementation "com.amazonaws:aws-java-sdk-s3:${awsSdkVersion}"
-    implementation 'com.azure:azure-storage-blob'
-    implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-csv'
-    implementation 'org.springframework.kafka:spring-kafka'
+    // callers on the batch path send application/xml bodies (seen on Gazelle); this used to arrive through
+    // azure-storage-blob, and without it every batch call gets 415
+    implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-xml'
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui'
-    implementation 'io.rest-assured:rest-assured'
-    implementation 'io.rest-assured:json-path'
-    implementation 'io.rest-assured:xml-path'
-    implementation 'io.rest-assured:spring-mock-mvc'
-    implementation 'io.rest-assured:json-schema-validator'
 
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
@@ -92,11 +78,6 @@ dependencies {
 
     // Testing
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    testImplementation "org.apache.camel:camel-test-spring-junit5"
-    testImplementation "io.cucumber:cucumber-java:${cucumberVersion}"
-    testImplementation "io.cucumber:cucumber-spring:${cucumberVersion}"
-    testImplementation "io.cucumber:cucumber-junit-platform-engine:${cucumberVersion}"
-    testImplementation "com.google.truth:truth:${truthVersion}"
 
     // ErrorProne core (required by the plugin)
     errorprone "com.google.errorprone:error_prone_core:${errorproneVersion}"
