@@ -29,6 +29,7 @@ public class PaymentBatchDetail {
     private BigDecimal successfulAmount;
     private BigDecimal failedAmount;
     private Long totalInstruction;
-    private Long totalBatchAmount;
+    private BigDecimal totalBatchAmount;
+    private String currency;
     private String clientCorrelationId;
 }

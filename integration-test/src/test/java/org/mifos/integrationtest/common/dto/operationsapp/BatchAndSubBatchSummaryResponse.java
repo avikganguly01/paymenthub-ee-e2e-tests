@@ -65,7 +65,10 @@ public class BatchAndSubBatchSummaryResponse {
 
     private Long approvedTransactionCount;
 
-    private Long approvedAmount;
+    private BigDecimal approvedAmount;
+
+    private String currency;
+
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private List<SubBatchSummary> subBatchSummaryList;
     private Long totalInstructionCount;

@@ -1,5 +1,6 @@
 package org.mifos.integrationtest.common.dto.operationsapp;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -29,13 +30,15 @@ public class Batch {
     private Long ongoing;
     private Long failed;
     private Long completed;
-    private Long totalAmount;
-    private Long ongoingAmount;
-    private Long failedAmount;
-    private Long completedAmount;
+    // decimal amounts since bff PHEE-530 (PHEE-553): a Long truncated them or read a null total as 0
+    private BigDecimal totalAmount;
+    private BigDecimal ongoingAmount;
+    private BigDecimal failedAmount;
+    private BigDecimal completedAmount;
     private Long workflowKey;
     private Long workflowInstanceKey;
-    private Long approvedAmount;
+    private BigDecimal approvedAmount;
+    private String currency;
     private Long approvedCount;
 
     private Date resultGeneratedAt;

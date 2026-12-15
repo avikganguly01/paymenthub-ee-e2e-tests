@@ -1,5 +1,6 @@
 package org.mifos.integrationtest.common.dto.operationsapp;
 
+import java.math.BigDecimal;
 import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
@@ -10,9 +11,11 @@ public class BatchPaginatedResponse {
 
     long totalBatches;
     long totalTransactions;
-    long totalAmount;
+    BigDecimal totalAmount;
     long totalApprovedCount;
-    long totalApprovedAmount;
+    BigDecimal totalApprovedAmount;
     long totalSubBatchesCreated;
+    // per currency, as the bff gives them since PHEE-530 (PHEE-553)
+    List<CurrencyTotal> totalsByCurrency;
     List<Batch> data;
 }
