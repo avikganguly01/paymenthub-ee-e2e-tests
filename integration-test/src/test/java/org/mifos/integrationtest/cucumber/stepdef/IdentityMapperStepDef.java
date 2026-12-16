@@ -67,9 +67,10 @@ public class IdentityMapperStepDef extends BaseStepDef {
     static {
         paymentModalityList.put("ACCOUNT_ID", "00");
         paymentModalityList.put("MSISDN", "01");
-        paymentModalityList.put("VIRTUAL_ADDRESS", "02");
+        // the GovStack codes (Payments BB 7.1): 02 a voucher, 04 a proxy or virtual address (PHEE-482)
+        paymentModalityList.put("VOUCHER", "02");
         paymentModalityList.put("WALLET_ID", "03");
-        paymentModalityList.put("VOUCHER", "04");
+        paymentModalityList.put("VIRTUAL_ADDRESS", "04");
     }
 
     @When("I call the register beneficiary API with expected status of {int} and stub {string}")
