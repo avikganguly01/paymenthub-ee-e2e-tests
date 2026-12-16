@@ -14,8 +14,8 @@ import jakarta.annotation.PostConstruct;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Random;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import org.json.JSONObject;
 import org.mifos.connector.mockpaymentschema.config.AmsProperties;
 import org.mifos.connector.mockpaymentschema.config.MockFailureProperties;
@@ -54,6 +54,8 @@ public class ZeebeeWorkers {
     private final AmsProperties amsProperties;
 
     private final MockFailureProperties mockFailureProperties;
+    // java.util.Random is thread-safe; one instance so that a seed gives one repeatable sequence
+    private final Random random;
 
     public ZeebeeWorkers(ZeebeClient zeebeClient, ZeebeProperties zeebeProperties, AmsProperties amsProperties,
             MockFailureProperties mockFailureProperties) {
@@ -61,6 +63,8 @@ public class ZeebeeWorkers {
         this.zeebeProperties = zeebeProperties;
         this.amsProperties = amsProperties;
         this.mockFailureProperties = mockFailureProperties;
+        Long seed = mockFailureProperties.seed();
+        this.random = seed == null ? new Random() : new Random(seed);
     }
 
     @PostConstruct
@@ -171,23 +175,35 @@ public class ZeebeeWorkers {
             zeebeClient.newCompleteCommand(job.getKey()).variables(variables).send().join();
         }).name("transfer-clearing-ams").maxJobsActive(workerMaxJobs).open();
 
+        // PHEE-436: the minimal_mock_* flows end a failed payment at sendFailureChannel, which nothing in the e2e
+        // environment took, so the instance never ended. Test tooling only: it records the failure and completes.
+        zeebeClient.newWorker().jobType("sendFailureChannel").handler((client, job) -> {
+            logWorkerDetails(job);
+            logger.info("Mock payment {} ended in failure", job.getVariablesAsMap().get(TRANSACTION_ID));
+            client.newCompleteCommand(job.getKey()).send().join();
+        }).name("sendFailureChannel").maxJobsActive(workerMaxJobs).open();
+
     }
 
     /**
-     * Rolls the dice and marks the scenario failed or not.
+     * Rolls the dice and marks the scenario failed or not (PHEE-436).
      *
      * <p>
-     * The five branches of the old switch all did the same thing to a different variable, so the scenario now carries
-     * its own variable name and the branching is gone. The odds are unchanged: a draw in 1..percentage fails, 0 and
-     * anything above the percentage succeeds.
+     * The draw is 0..99 and fails below the percentage, so 0 % never fails and 100 % always does. (It used to fail on
+     * 1..percentage, so 100 % still succeeded one time in a hundred.) With {@code mockFailure.seed} set, the sequence
+     * of draws is repeatable.
      * </p>
      */
     Map<String, Object> setSuccessOrFailure(MockScenario scenario, Map<String, Object> variables) {
-        int successProbability = ThreadLocalRandom.current().nextInt(100);
-        logger.info("Success probability {}", successProbability);
-        boolean failed = successProbability > 0 && successProbability <= mockFailureProperties.percentage();
+        boolean failed = fails(random.nextInt(100), mockFailureProperties.percentage());
+        logger.info("Mock {} {}", scenario, failed ? "fails" : "succeeds");
         variables.put(scenario.failureVariable(), failed);
         return variables;
+    }
+
+    /** A draw in 0..99 fails when it is below the percentage. */
+    static boolean fails(int draw, int percentage) {
+        return draw < percentage;
     }
 
     /**
