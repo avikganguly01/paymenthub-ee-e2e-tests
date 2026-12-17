@@ -12,7 +12,8 @@ A Spring Boot service on port 8080 with exactly two jobs:
   which checks the payer's Fineract account (PHEE-493).
 
 It has no batch summary or detail endpoints (removed by PHEE-413): batch status comes from Payment Hub itself
-(`/api/v1/batch`, `/api/v1/batch/detail`). Gazelle doesn't deploy it.
+(`/api/v1/batch`, `/api/v1/batch/detail`). Mifos Gazelle deploys it, as `paymenthub-ee-connector-mock-payment-schema`,
+but doesn't ask it to authorize batches.
 
 This is a module of [paymenthub-ee-e2e-tests](../README.md), so run every command from the
 **repository root** with the module prefix.
