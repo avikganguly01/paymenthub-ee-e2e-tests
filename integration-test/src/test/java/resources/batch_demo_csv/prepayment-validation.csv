@@ -1,0 +1,4 @@
+id,request_id,payment_mode,payer_identifier_type,payer_identifier,payee_identifier_type,payee_identifier,amount,currency,note
+0,pv-mojaloop,MOJALOOP,MSISDN,0413356886,MSISDN,0495822412,10,USD,Checked by the switch when paid
+1,pv-bad-amount,MOJALOOP,MSISDN,0413356886,MSISDN,0495822412,-5,USD,A negative amount
+2,pv-bad-mode,NOSUCHMODE,MSISDN,0413356886,MSISDN,0495822412,10,USD,A payment mode no Payment Hub knows
