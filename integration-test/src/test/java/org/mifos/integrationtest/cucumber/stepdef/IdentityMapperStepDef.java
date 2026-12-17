@@ -78,9 +78,9 @@ public class IdentityMapperStepDef extends BaseStepDef {
         scenarioScopeState.response = RestAssured.given(requestSpec).header("Content-Type", "application/json")
                 // the institution the other identity-mapper steps and the read-back use; scenarioScopeState's is set
                 // only by the batch features (PHEE-485 review)
-                .header("X-Registering-Institution-ID", sourceBBID)
-                .header("X-Callback-URL", identityMapperConfig.callbackURL + stub).baseUri(identityMapperConfig.identityMapperContactPoint)
-                .body(registerBeneficiaryBody).expect().spec(new ResponseSpecBuilder().expectStatusCode(expectedStatus).build()).when()
+                .header("X-Registering-Institution-ID", sourceBBID).header("X-Callback-URL", identityMapperConfig.callbackURL + stub)
+                .baseUri(identityMapperConfig.identityMapperContactPoint).body(registerBeneficiaryBody).expect()
+                .spec(new ResponseSpecBuilder().expectStatusCode(expectedStatus).build()).when()
                 .post(identityMapperConfig.registerBeneficiaryEndpoint).andReturn().asString();
 
         logger.info("Identity Mapper Response: {}", scenarioScopeState.response);
