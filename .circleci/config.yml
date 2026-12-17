@@ -51,17 +51,19 @@ commands:
             docker buildx inspect --bootstrap
 
 jobs:
-  # PHEE-560: every branch and pull request runs the tests, checkstyle and spotless; image publishing is unchanged
-  # and doesn't wait for it
+  # PHEE-560: every branch commit, and so every pull request, builds mock-payment-schema (its tests, checkstyle
+  # and spotless) and checks integration-test (compile, checkstyle, spotless). integration-test's Cucumber
+  # scenarios need a deployed Payment Hub, so they don't run here. The branch image (and latest) waits for it;
+  # tag images don't.
   test:
     executor: java-executor
     steps:
       - checkout
       - run:
           name: Build and test (PHEE-560)
-          command: ./gradlew clean :mock-payment-schema:build :integration-test:compileTestJava
+          command: ./gradlew clean :mock-payment-schema:build :integration-test:build -x :integration-test:test
       - store_test_results:
-          path: build/test-results
+          path: mock-payment-schema/build/test-results
 
   build_and_push_tag_image:
     executor: java-executor
