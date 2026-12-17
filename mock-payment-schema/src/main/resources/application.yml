@@ -21,7 +21,7 @@ ams:
 
 mockFailure:
   percentage: 50
-  # seed: 42   # PHEE-436: set to repeat the same sequence of failures
+  # seed: 42   # PHEE-436: repeats the sequence of draws (which payment fails still depends on job order)
 
 logging:
   level:

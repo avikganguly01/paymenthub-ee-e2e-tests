@@ -54,7 +54,7 @@ public class ZeebeeWorkers {
     private final AmsProperties amsProperties;
 
     private final MockFailureProperties mockFailureProperties;
-    // java.util.Random is thread-safe; one instance so that a seed gives one repeatable sequence
+    // java.util.Random is thread-safe; one instance, so a seed repeats the sequence of draws (not which job gets which)
     private final Random random;
 
     public ZeebeeWorkers(ZeebeClient zeebeClient, ZeebeProperties zeebeProperties, AmsProperties amsProperties,

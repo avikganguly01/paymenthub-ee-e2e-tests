@@ -19,7 +19,8 @@ import org.springframework.validation.annotation.Validated;
  *
  * <p>
  * {@code percentage} is exact (PHEE-436): 0 never fails and 100 always does. {@code seed} ({@code mockFailure_seed}),
- * when set, makes the sequence of failures repeatable for a test.
+ * when set, repeats the sequence of draws. Which payment gets which draw still depends on the order the jobs arrive, so
+ * a test that needs a given payment to fail runs one job at a time or uses 0 or 100.
  * </p>
  */
 @Validated
