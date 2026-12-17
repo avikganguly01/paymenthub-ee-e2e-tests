@@ -1,7 +1,18 @@
 # mock-payment-schema
 
-A stand-in payment scheme for payment transfers. A Spring Boot service on port 5000 that answers the
-calls a real scheme would, so the test flows and the Gazelle demo flows can complete without one.
+A Spring Boot service on port 8080 with exactly two jobs:
+
+- **e2e test tooling.** Its Zeebe workers (`mockInitiateTransfer`, `getMockStatus` and the other `mock*` jobs) stand
+  in for a payment scheme in the mock flows, so they complete without one. `mockFailure.percentage` makes a chosen
+  share of them fail (0 never, 100 always), and `mockFailure.seed` repeats the sequence of draws (PHEE-436). It also
+  receives batch callbacks at `GET/POST /batches/{batchId}/callback`, which the e2e suite reads back (PHEE-545).
+- **A stand-in for the payer bank's batch authorization.** `POST /batches/{batchId}?command=authorize` is GovStack's
+  getAuthorization(). It approves any batch below `threshold.amount` and declines the rest, **whatever the payer's
+  balance**: it is not a funds check. For a real one, point bulk-processor's authorizer at connector-ams-mifosx,
+  which checks the payer's Fineract account (PHEE-493).
+
+It has no batch summary or detail endpoints (removed by PHEE-413): batch status comes from Payment Hub itself
+(`/api/v1/batch`, `/api/v1/batch/detail`). Gazelle doesn't deploy it.
 
 This is a module of [paymenthub-ee-e2e-tests](../README.md), so run every command from the
 **repository root** with the module prefix.
