@@ -7,8 +7,8 @@ import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 
 /**
- * PHEE-553: since bff PHEE-530 the batch amounts are decimals with a currency, and a total can be null. The DTOs typed them
- * long/Long, so Jackson dropped the cents (26.75 read as 26) or read a null total as 0. Needs no cluster.
+ * PHEE-553: since bff PHEE-530 the batch amounts are decimals with a currency, and a total can be null. The DTOs typed
+ * them long/Long, so Jackson dropped the cents (26.75 read as 26) or read a null total as 0. Needs no cluster.
  */
 class BatchAmountsDeserializeTest {
 
