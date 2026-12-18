@@ -1,5 +1,7 @@
 package org.mifos.connector.mockpaymentschema.config;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
@@ -14,8 +16,14 @@ import org.springframework.validation.annotation.Validated;
  * {@code DeploymentEnvironmentBindingTest} pins both spellings, because the deployment sets 0 and a value of 50 would
  * make half the demo payments fail at random.
  * </p>
+ *
+ * <p>
+ * {@code percentage} is exact (PHEE-436): 0 never fails and 100 always does. {@code seed} ({@code mockFailure_seed}),
+ * when set, repeats the sequence of draws. Which payment gets which draw still depends on the order the jobs arrive, so
+ * a test that needs a given payment to fail runs one job at a time or uses 0 or 100.
+ * </p>
  */
 @Validated
 @ConfigurationProperties(prefix = "mockfailure")
-public record MockFailureProperties(@NotNull Integer percentage) {
+public record MockFailureProperties(@NotNull @Min(0) @Max(100) Integer percentage, Long seed) {
 }
