@@ -22,7 +22,7 @@ class MockScenarioTest {
 
     private static ZeebeeWorkers workersWithFailurePercentage(int percentage) {
         return new ZeebeeWorkers(null, null, new AmsProperties(new AmsProperties.Local(true, false)),
-                new MockFailureProperties(percentage));
+                new MockFailureProperties(percentage, null));
     }
 
     @Test
@@ -49,8 +49,8 @@ class MockScenarioTest {
     }
 
     @Test
-    @DisplayName("at 100 percent everything fails except the one draw of 0, exactly as before")
-    void hundredPercentFailsOnEveryDrawAboveZero() {
+    @DisplayName("at 100 percent everything fails (PHEE-436: a draw of 0 used to get through)")
+    void hundredPercentAlwaysFails() {
         ZeebeeWorkers workers = workersWithFailurePercentage(100);
         int succeeded = 0;
 
@@ -60,9 +60,7 @@ class MockScenarioTest {
             }
         }
 
-        // the old code excluded a draw of exactly 0 from failing, and that quirk is preserved: roughly 1 in 100 gets
-        // through
-        assertThat(succeeded).isBetween(1, 100);
+        assertThat(succeeded).isZero();
     }
 
     @Test

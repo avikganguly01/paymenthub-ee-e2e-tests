@@ -16,8 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * Receives bulk-processor's batch callback, as the client institution would. Gazelle's batch scripts set the batch's
  * X-CallbackURL to this service's {@code /batches/{batchId}/callback}, which didn't exist: every batch's callback got
- * 404, and the workflow retried it and recorded a callback failure (PHEE-545). The last callback of each batch
- * is kept (the newest 1000 batches) so a test can read it back.
+ * 404, and the workflow retried it and recorded a callback failure (PHEE-545). The last callback of each batch is kept
+ * (the newest 1000 batches) so a test can read it back.
  */
 @RestController
 public class BatchCallbackApi {

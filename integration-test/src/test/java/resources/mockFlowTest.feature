@@ -1,5 +1,8 @@
 @gov
 Feature: Mock Flow Test
+  # These scenarios check the success path: the e2e environment runs mock-payment-schema with
+  # mockFailure.percentage 0 (PHEE-436). Set it above 0, and mockFailure.seed to repeat a run, to exercise the
+  # failure branches; the mock's sendFailureChannel worker ends those instances.
 
   @ext
   Scenario: Test for minimal mock fund transfer account lookup flow
