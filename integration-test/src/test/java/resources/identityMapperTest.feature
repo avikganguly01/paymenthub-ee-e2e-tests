@@ -18,6 +18,7 @@ Feature: Identity Account Mapper Api Test
     When I call the register beneficiary API with expected status of 202 and stub "/registerBeneficiaryApiTest"
 #    Then I will sleep for 7000 millisecond
     And I should be able to verify that the "PUT" method to "/registerBeneficiaryApiTest" endpoint received a request with required parameter in body
+    And the stored beneficiaries match the last request
   @gov
   Scenario: IAM-002 Add Payment Modality Api Test
     Given I create an IdentityMapperDTO for Add Payment Modality
@@ -44,6 +45,7 @@ Feature: Identity Account Mapper Api Test
     When I call the update beneficiary API with expected status of 202 and stub "/updateBeneficiaryApiTest"
 #    Then I will sleep for 3000 millisecond
     Then I should be able to verify that the "PUT" method to "/updateBeneficiaryApiTest" endpoint received a request with required parameter in body
+    And the stored beneficiaries match the last request
   @gov
   Scenario: UB-004 Update a single beneficiary with Payment Modality - Voucher
     When I create an IdentityMapperDTO for 1 Register Beneficiary with payment modality as "MSISDN"
@@ -52,6 +54,7 @@ Feature: Identity Account Mapper Api Test
     When I call the update beneficiary API with expected status of 202 and stub "/updateBeneficiaryApiTest"
 #    Then I will sleep for 3000 millisecond
     Then I should be able to verify that the "PUT" method to "/updateBeneficiaryApiTest" endpoint received a request with required parameter in body
+    And the stored beneficiaries match the last request
   @gov
   Scenario: UB-006 Update a single beneficiary with Payment Modality - Proxy or Virtual Address
     When I create an IdentityMapperDTO for 1 Register Beneficiary with payment modality as "VOUCHER"
@@ -60,6 +63,7 @@ Feature: Identity Account Mapper Api Test
     When I call the update beneficiary API with expected status of 202 and stub "/updateBeneficiaryApiTest"
 #    Then I will sleep for 3000 millisecond
     Then I should be able to verify that the "PUT" method to "/updateBeneficiaryApiTest" endpoint received a request with required parameter in body
+    And the stored beneficiaries match the last request
   @gov
   Scenario: UB-005 Update a single beneficiary with Payment Modality - Digital Wallet
     When I create an IdentityMapperDTO for 1 Register Beneficiary with payment modality as "VOUCHER"
@@ -68,6 +72,7 @@ Feature: Identity Account Mapper Api Test
     When I call the update beneficiary API with expected status of 202 and stub "/updateBeneficiaryApiTest"
 #    Then I will sleep for 3000 millisecond
     Then I should be able to verify that the "PUT" method to "/updateBeneficiaryApiTest" endpoint received a request with required parameter in body
+    And the stored beneficiaries match the last request
   @gov
   Scenario: UB-009 Update  multiple beneficiary with Payment Modality - Mobile Money
     When I create an IdentityMapperDTO for 4 Register Beneficiary with payment modality as "ACCOUNT_ID"
@@ -76,6 +81,7 @@ Feature: Identity Account Mapper Api Test
     When I call the update beneficiary API with expected status of 202 and stub "/updateBeneficiaryApiTest"
 #    Then I will sleep for 3000 millisecond
     Then I should be able to verify that the "PUT" method to "/updateBeneficiaryApiTest" endpoint received a request with required parameter in body
+    And the stored beneficiaries match the last request
   @gov
   Scenario: UB-010 Update  multiple beneficiary with Payment Modality - Voucher
     When I create an IdentityMapperDTO for 4 Register Beneficiary with payment modality as "MSISDN"
@@ -84,6 +90,7 @@ Feature: Identity Account Mapper Api Test
     When I call the update beneficiary API with expected status of 202 and stub "/updateBeneficiaryApiTest"
 #    Then I will sleep for 3000 millisecond
     Then I should be able to verify that the "PUT" method to "/updateBeneficiaryApiTest" endpoint received a request with required parameter in body
+    And the stored beneficiaries match the last request
   @gov
   Scenario: UB-011 Update  multiple beneficiary with Payment Modality - Digital Wallet
     When I create an IdentityMapperDTO for 4 Register Beneficiary with payment modality as "VOUCHER"
@@ -92,6 +99,7 @@ Feature: Identity Account Mapper Api Test
     When I call the update beneficiary API with expected status of 202 and stub "/updateBeneficiaryApiTest"
 #    Then I will sleep for 3000 millisecond
     Then I should be able to verify that the "PUT" method to "/updateBeneficiaryApiTest" endpoint received a request with required parameter in body
+    And the stored beneficiaries match the last request
   @gov
   Scenario: UB-012 Update  multiple beneficiary with Payment Modality - Proxy or Virtual Address
     When I create an IdentityMapperDTO for 4 Register Beneficiary with payment modality as "WALLET_ID"
@@ -100,6 +108,7 @@ Feature: Identity Account Mapper Api Test
     When I call the update beneficiary API with expected status of 202 and stub "/updateBeneficiaryApiTest"
 #    Then I will sleep for 3000 millisecond
     Then I should be able to verify that the "PUT" method to "/updateBeneficiaryApiTest" endpoint received a request with required parameter in body
+    And the stored beneficiaries match the last request
   @gov
   Scenario: Update a single beneficiary with Banking Institution Code
     When I create an IdentityMapperDTO for 1 Register Beneficiary with payment modality as "ACCOUNT_ID"
@@ -108,6 +117,7 @@ Feature: Identity Account Mapper Api Test
     When I call the update beneficiary API with expected status of 202 and stub "/updateBeneficiaryApiTest"
 #    Then I will sleep for 3000 millisecond
     Then I should be able to verify that the "PUT" method to "/updateBeneficiaryApiTest" endpoint received a request with required parameter in body
+    And the stored beneficiaries match the last request
   @gov
   Scenario: UB-002 Update a single beneficiary with Financial Address
     When I create an IdentityMapperDTO for 1 Register Beneficiary with payment modality as "ACCOUNT_ID"
@@ -116,6 +126,7 @@ Feature: Identity Account Mapper Api Test
     When I call the update beneficiary API with expected status of 202 and stub "/updateBeneficiaryApiTest"
 #    Then I will sleep for 3000 millisecond
     Then I should be able to verify that the "PUT" method to "/updateBeneficiaryApiTest" endpoint received a request with required parameter in body
+    And the stored beneficiaries match the last request
   @gov
   Scenario: UB-008 Update a multiple beneficiary with Financial Address
     When I create an IdentityMapperDTO for 4 Register Beneficiary with payment modality as "ACCOUNT_ID"
@@ -124,66 +135,77 @@ Feature: Identity Account Mapper Api Test
     When I call the update beneficiary API with expected status of 202 and stub "/updateBeneficiaryApiTest"
 #    Then I will sleep for 3000 millisecond
     Then I should be able to verify that the "PUT" method to "/updateBeneficiaryApiTest" endpoint received a request with required parameter in body
+    And the stored beneficiaries match the last request
   @gov
   Scenario: RB-001 Register a single beneficiary with Payment Modality - Bank Account
     When I create an IdentityMapperDTO for 1 Register Beneficiary with payment modality as "ACCOUNT_ID"
     When I call the register beneficiary API with expected status of 202 and stub "/registerBeneficiaryApiTest"
 #    Then I will sleep for 3000 millisecond
     Then I should be able to verify that the "PUT" method to "/registerBeneficiaryApiTest" endpoint received a request with required parameter in body
+    And the stored beneficiaries match the last request
   @gov
   Scenario: RB-002 Register a single beneficiary with Payment Modality - Mobile Money Account
     When I create an IdentityMapperDTO for 1 Register Beneficiary with payment modality as "MSISDN"
     When I call the register beneficiary API with expected status of 202 and stub "/registerBeneficiaryApiTest"
 #    Then I will sleep for 3000 millisecond
     Then I should be able to verify that the "PUT" method to "/registerBeneficiaryApiTest" endpoint received a request with required parameter in body
+    And the stored beneficiaries match the last request
   @gov
   Scenario: RB-003 Register a single beneficiary with Payment Modality - Proxy or Virtual Address
     When I create an IdentityMapperDTO for 1 Register Beneficiary with payment modality as "VIRTUAL_ADDRESS"
     When I call the register beneficiary API with expected status of 202 and stub "/registerBeneficiaryApiTest"
 #    Then I will sleep for 3000 millisecond
     Then I should be able to verify that the "PUT" method to "/registerBeneficiaryApiTest" endpoint received a request with required parameter in body
+    And the stored beneficiaries match the last request
   @gov
   Scenario: RB-004 Register a single beneficiary with Payment Modality - Digital Wallet ID
     When I create an IdentityMapperDTO for 1 Register Beneficiary with payment modality as "WALLET_ID"
     When I call the register beneficiary API with expected status of 202 and stub "/registerBeneficiaryApiTest"
 #    Then I will sleep for 3000 millisecond
     Then I should be able to verify that the "PUT" method to "/registerBeneficiaryApiTest" endpoint received a request with required parameter in body
+    And the stored beneficiaries match the last request
   @gov
   Scenario: RB-005 Register a single beneficiary with Payment Modality - Voucher
     When I create an IdentityMapperDTO for 1 Register Beneficiary with payment modality as "VOUCHER"
     When I call the register beneficiary API with expected status of 202 and stub "/registerBeneficiaryApiTest"
 #    Then I will sleep for 3000 millisecond
     Then I should be able to verify that the "PUT" method to "/registerBeneficiaryApiTest" endpoint received a request with required parameter in body
+    And the stored beneficiaries match the last request
   @gov
   Scenario: RB-006 Register multiple beneficiary with Payment Modality - Bank Account
     When I create an IdentityMapperDTO for 5 Register Beneficiary with payment modality as "ACCOUNT_ID"
     When I call the register beneficiary API with expected status of 202 and stub "/registerBeneficiaryApiTest"
 #    Then I will sleep for 3000 millisecond
     Then I should be able to verify that the "PUT" method to "/registerBeneficiaryApiTest" endpoint received a request with required parameter in body
+    And the stored beneficiaries match the last request
   @gov
   Scenario: RB-007 Register multiple beneficiary with Payment Modality - Mobile Money Account
     When I create an IdentityMapperDTO for 5 Register Beneficiary with payment modality as "MSISDN"
     When I call the register beneficiary API with expected status of 202 and stub "/registerBeneficiaryApiTest"
 #    Then I will sleep for 3000 millisecond
     Then I should be able to verify that the "PUT" method to "/registerBeneficiaryApiTest" endpoint received a request with required parameter in body
+    And the stored beneficiaries match the last request
   @gov
   Scenario: RB-008 Register multiple beneficiary with Payment Modality - Proxy or Virtual Address
     When I create an IdentityMapperDTO for 5 Register Beneficiary with payment modality as "VIRTUAL_ADDRESS"
     When I call the register beneficiary API with expected status of 202 and stub "/registerBeneficiaryApiTest"
 #    Then I will sleep for 3000 millisecond
     Then I should be able to verify that the "PUT" method to "/registerBeneficiaryApiTest" endpoint received a request with required parameter in body
+    And the stored beneficiaries match the last request
   @gov
   Scenario: RB-009 Register multiple beneficiary with Payment Modality - Digital Wallet ID
     When I create an IdentityMapperDTO for 5 Register Beneficiary with payment modality as "WALLET_ID"
     When I call the register beneficiary API with expected status of 202 and stub "/registerBeneficiaryApiTest"
 #    Then I will sleep for 3000 millisecond
     Then I should be able to verify that the "PUT" method to "/registerBeneficiaryApiTest" endpoint received a request with required parameter in body
+    And the stored beneficiaries match the last request
   @gov
   Scenario: RB-010 Register multiple beneficiary with Payment Modality - Voucher
     When I create an IdentityMapperDTO for 5 Register Beneficiary with payment modality as "VOUCHER"
     When I call the register beneficiary API with expected status of 202 and stub "/registerBeneficiaryApiTest"
 #    Then I will sleep for 3000 millisecond
     Then I should be able to verify that the "PUT" method to "/registerBeneficiaryApiTest" endpoint received a request with required parameter in body
+    And the stored beneficiaries match the last request
   @gov
   Scenario: PPV-04 Invalid Registering Institution Id
     When I create an IdentityMapperDTO for adding 8 beneficiary
@@ -287,7 +309,7 @@ Feature: Identity Account Mapper Api Test
 #    Then I will sleep for 3000 millisecond
     Then I should be able to verify that the "PUT" method to "/updateBeneficiaryApiTest" endpoint received a request with no of failed cases as 2
   @gov
-  Scenario: UB-015 Attempt to update 10 Beneficiaries, 8 are successfully registered while 2 have invalid payment modality (not equal to 01,02,03,04,05).
+  Scenario: UB-015 Attempt to update 10 Beneficiaries, 8 are successfully registered while 2 have invalid payment modality (not one of 00,01,02,03,04).
     When I create an IdentityMapperDTO for 10 Register Beneficiary with no payment modality
     When I call the register beneficiary API with expected status of 202 and stub "/registerBeneficiaryApiTest"
     When I create an IdentityMapperDTO for 8 update Beneficiary with correct payment modality and 2 with incorrect payment modality

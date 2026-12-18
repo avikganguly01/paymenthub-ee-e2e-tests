@@ -77,9 +77,11 @@ public class IdentityMapperStepDef extends BaseStepDef {
     public void iCallTheRegisterBeneficiaryAPIWithExpectedStatusOf(int expectedStatus, String stub) {
         RequestSpecification requestSpec = Utils.getDefaultSpec();
         scenarioScopeState.response = RestAssured.given(requestSpec).header("Content-Type", "application/json")
-                .header("X-Registering-Institution-ID", scenarioScopeState.registeringInstituteId)
-                .header("X-CallbackURL", identityMapperConfig.callbackURL + stub).baseUri(identityMapperConfig.identityMapperContactPoint)
-                .body(registerBeneficiaryBody).expect().spec(new ResponseSpecBuilder().expectStatusCode(expectedStatus).build()).when()
+                // the institution the other identity-mapper steps and the read-back use; scenarioScopeState's is set
+                // only by the batch features (PHEE-485 review)
+                .header("X-Registering-Institution-ID", sourceBBID).header("X-Callback-URL", identityMapperConfig.callbackURL + stub)
+                .baseUri(identityMapperConfig.identityMapperContactPoint).body(registerBeneficiaryBody).expect()
+                .spec(new ResponseSpecBuilder().expectStatusCode(expectedStatus).build()).when()
                 .post(identityMapperConfig.registerBeneficiaryEndpoint).andReturn().asString();
 
         logger.info("Identity Mapper Response: {}", scenarioScopeState.response);
@@ -178,6 +180,7 @@ public class IdentityMapperStepDef extends BaseStepDef {
             try {
                 verify(putRequestedFor(urlEqualTo(endpoint)).withRequestBody(matchingJsonPath("$.registerRequestID", equalTo(requestId))));
                 verify(putRequestedFor(urlEqualTo(endpoint)).withRequestBody(matchingJsonPath("$.numberFailedCases", equalTo("0"))));
+                assertCallbacksFollowTheSpec(endpoint);
                 assertTrue(true);
             } catch (VerificationException e) {
                 assertTrue(false);// failure
@@ -418,7 +421,7 @@ public class IdentityMapperStepDef extends BaseStepDef {
     public void iCallTheUpdateBeneficiaryAPIWithExpectedStatusOfAndStub(int expectedStatus, String stub) {
         RequestSpecification requestSpec = Utils.getDefaultSpec();
         scenarioScopeState.response = RestAssured.given(requestSpec).header("Content-Type", "application/json")
-                .header("X-Registering-Institution-ID", sourceBBID).header("X-CallbackURL", identityMapperConfig.callbackURL + stub)
+                .header("X-Registering-Institution-ID", sourceBBID).header("X-Callback-URL", identityMapperConfig.callbackURL + stub)
                 .baseUri(identityMapperConfig.identityMapperContactPoint).body(registerBeneficiaryBody).expect()
                 .spec(new ResponseSpecBuilder().expectStatusCode(expectedStatus).build()).when()
                 .put(identityMapperConfig.registerBeneficiaryEndpoint).andReturn().asString();
@@ -478,17 +481,62 @@ public class IdentityMapperStepDef extends BaseStepDef {
     }
 
     @And("I will assert the fields from fetch beneficiary response")
-    public void iWillAssertTheFieldsFromFetchBeneficiaryResponse() {
-        try {
-            JsonNode rootNode = objectMapper.readTree(fetchBeneficiaryBody);
+    public void iWillAssertTheFieldsFromFetchBeneficiaryResponse() throws JsonProcessingException {
+        // a missing field or an unparseable body failed silently here (PHEE-485)
+        JsonNode rootNode = objectMapper.readTree(fetchBeneficiaryBody);
+        assertThat(rootNode.path("payeeIdentity").asText(null)).isEqualTo(payeeIdentity);
+        assertThat(rootNode.path("registeringInstitutionId").asText(null)).isEqualTo(sourceBBID);
+    }
 
-            String payeeIdentityResponse = rootNode.get("payeeIdentity").asText();
-            String registeringInstitutionIdResponse = rootNode.get("registeringInstitutionId").asText();
-            assertThat(payeeIdentityResponse).isEqualTo(payeeIdentity);
-            assertThat(registeringInstitutionIdResponse).isEqualTo(sourceBBID);
-        } catch (Exception e) {
-            logger.debug("{}", e.getMessage());
+    @Then("the stored beneficiaries match the last request")
+    public void theStoredBeneficiariesMatchTheLastRequest() throws JsonProcessingException {
+        // PHEE-485: the callback said only that the request was taken; read back what account-mapper stored, so a
+        // modality stored as "0" for "00" (PHEE-474) or a swapped code (PHEE-482) fails the scenario
+        for (BeneficiaryDTO sent : registerBeneficiaryBody.getBeneficiaries()) {
+            String body = RestAssured.given(Utils.getDefaultSpec()).header("X-Registering-Institution-ID", sourceBBID)
+                    .baseUri(identityMapperConfig.identityMapperContactPoint).expect()
+                    .spec(new ResponseSpecBuilder().expectStatusCode(200).build()).when()
+                    .get(identityMapperConfig.fetchBeneficiaryEndpoint + "/" + sent.getPayeeIdentity()).andReturn().asString();
+            JsonNode stored = objectMapper.readTree(body);
+            assertThat(stored.path("payeeIdentity").asText(null)).isEqualTo(sent.getPayeeIdentity());
+            assertThat(stored.path("paymentModality").asText(null)).isEqualTo(sent.getPaymentModality());
+            assertThat(stored.path("financialAddress").asText(null)).isEqualTo(sent.getFinancialAddress());
+            assertThat(stored.path("bankingInstitutionCode").asText(null)).isEqualTo(sent.getBankingInstitutionCode());
         }
+    }
+
+    /**
+     * Checks a register or update callback against the spec's response schema (RegisterBeneficiaryResponse and
+     * UpdateBeneficiaryResponse, PHEE-485): the request ID, a count that matches the list, and each failed case's
+     * payee, reason and two-character modality.
+     */
+    static void assertCallbackFollowsTheSpec(JsonNode callback) {
+        assertThat(callback.path("registerRequestID").isTextual()).isTrue();
+        assertThat(callback.path("numberFailedCases").isInt()).isTrue();
+        JsonNode failedCases = callback.path("failedCases");
+        assertThat(failedCases.isArray()).isTrue();
+        assertThat(failedCases.size()).isEqualTo(callback.path("numberFailedCases").asInt());
+        for (JsonNode failedCase : failedCases) {
+            assertThat(failedCase.path("payeeIdentity").isTextual()).isTrue();
+            assertThat(failedCase.path("failureReason").isTextual()).isTrue();
+            JsonNode modality = failedCase.path("paymentModality");
+            assertThat(modality.isNull() || modality.isMissingNode() || modality.asText().length() == 2).isTrue();
+        }
+    }
+
+    private void assertCallbacksFollowTheSpec(String endpoint) throws JsonProcessingException {
+        boolean found = false;
+        for (ServeEvent event : getAllServeEvents()) {
+            if (!endpoint.equals(event.getRequest().getUrl())) {
+                continue;
+            }
+            JsonNode callback = objectMapper.readTree(event.getRequest().getBodyAsString());
+            if (requestId.equals(callback.path("registerRequestID").asText())) {
+                assertCallbackFollowsTheSpec(callback);
+                found = true;
+            }
+        }
+        assertThat(found).isTrue();
     }
 
     @Given("I create an IdentityMapperDTO for Register Beneficiary from csv file")
@@ -619,6 +667,7 @@ public class IdentityMapperStepDef extends BaseStepDef {
                 verify(putRequestedFor(urlEqualTo(endpoint)).withRequestBody(matchingJsonPath("$.registerRequestID", equalTo(requestId))));
                 verify(putRequestedFor(urlEqualTo(endpoint))
                         .withRequestBody(matchingJsonPath("$.numberFailedCases", equalTo(String.valueOf(noOfFailedCases)))));
+                assertCallbacksFollowTheSpec(endpoint);
                 assertTrue(true);
             } catch (VerificationException e) {
                 assertTrue(false);// failure
