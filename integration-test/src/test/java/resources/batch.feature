@@ -269,7 +269,8 @@ Feature: Batch Details API test
 
   @commonExtended @gov
   Scenario: BA-001 Batch Authorization API test
-    Given I will start the mock server
+    Given I have tenant as "paymentBB2"
+    And I will start the mock server
     And I can register the stub with "/authorization/callback" endpoint for "POST" request with status of 200
     Then I will update the  mock server and register stub as done
     When I create an AuthorizationRequest for Batch Authorization with batch ID as "1234", payerIdentifier as "5678", currency as "USD" and amount as "30"

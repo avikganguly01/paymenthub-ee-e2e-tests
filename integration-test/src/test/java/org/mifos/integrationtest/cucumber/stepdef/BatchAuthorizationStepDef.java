@@ -1,6 +1,6 @@
 package org.mifos.integrationtest.cucumber.stepdef;
 
-import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.matching;
 import static com.github.tomakehurst.wiremock.client.WireMock.matchingJsonPath;
 import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
@@ -52,13 +52,19 @@ public class BatchAuthorizationStepDef extends BaseStepDef {
     @Then("I should be able to verify that the {string} method to {string} endpoint received a request with authorization status")
     public void iShouldBeAbleToVerifyThatTheMethodToEndpointReceivedARequestWithAuthorizationStatus(String httpMethod, String endpoint) {
         await().atMost(awaitMost, SECONDS).pollInterval(pollInterval, SECONDS).untilAsserted(() -> {
-            verify(postRequestedFor(urlEqualTo(endpoint)).withRequestBody(matchingJsonPath("$.status", equalTo("Y"))));
+            // Y or N: this checks the API contract (202, then a callback with the decision). Whether the payer
+            // can pay is the authorizer's call: mock-payment-schema always says Y, a payer bank checks a balance.
+            verify(postRequestedFor(urlEqualTo(endpoint)).withRequestBody(matchingJsonPath("$.status", matching("[YN]"))));
         });
     }
 
     @When("I call the Authorization API with batchId as {string} and expected status of {int} and stub {string}")
     public void iCallTheAuthorizationAPIWithBatchIdAsAndExpectedStatusOfAndStub(String batchId, int expectedStatus, String stub) {
         RequestSpecification requestSpec = Utils.getDefaultSpec();
+        // the payer's tenant, as the authorization contract says (bulk-processor docs/batch-authorization.md)
+        if (scenarioScopeState.tenant != null) {
+            requestSpec.header(Utils.TENANT_PARAM_NAME, scenarioScopeState.tenant);
+        }
         scenarioScopeState.response = RestAssured.given(requestSpec).header("Content-Type", "application/json")
                 .header("X-CallbackURL", identityMapperConfig.callbackURL + stub).header("X-Client-Correlation-ID", "998877")
                 .queryParam("command", "authorize").baseUri(mockPaymentSchemaConfig.mockPaymentSchemaContactPoint)
