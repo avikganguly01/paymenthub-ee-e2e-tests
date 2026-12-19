@@ -144,6 +144,10 @@ voucher-management:
     fetch: /vouchers
     actuator: "/actuator/health"
     voucher-status: "/voucher/{{serialNumber}}?fields=status"
+  # the value of each voucher the create scenarios make; the payer's bank must be able to pay it
+  instruction:
+    currency: "${VOUCHER_CURRENCY:SGD}"
+    amount: "${VOUCHER_AMOUNT:9000}"
 
 
 mock-payment-schema:

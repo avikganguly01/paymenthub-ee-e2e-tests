@@ -43,8 +43,17 @@ import org.mifos.integrationtest.common.dto.voucher.VoucherInstruction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 
 public class VoucherManagementStepDef extends BaseStepDef {
+
+    // the created voucher's value: the payer's bank authorizes the batch against the payer's balance, so a deployment
+    // with a real authorizer needs the payer's currency and an amount it can pay
+    @Value("${voucher-management.instruction.currency:SGD}")
+    private String voucherCurrency;
+
+    @Value("${voucher-management.instruction.amount:9000}")
+    private BigDecimal voucherAmount;
 
     @Autowired
     MockServerStepDef mockServerStepDef;
@@ -65,8 +74,8 @@ public class VoucherManagementStepDef extends BaseStepDef {
         VoucherInstruction voucherInstruction = new VoucherInstruction();
         voucherInstruction.setInstructionID(generateUniqueNumber(16));
         voucherInstruction.setGroupCode("021");
-        voucherInstruction.setCurrency("SGD");
-        voucherInstruction.setAmount(BigDecimal.valueOf(9000));
+        voucherInstruction.setCurrency(voucherCurrency);
+        voucherInstruction.setAmount(voucherAmount);
         voucherInstruction.setPayeeFunctionalID("63310590322288932682");
         voucherInstruction.setNarration("Social Support Payment for the Month of Jan");
 
