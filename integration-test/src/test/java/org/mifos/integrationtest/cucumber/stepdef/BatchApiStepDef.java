@@ -550,6 +550,10 @@ public class BatchApiStepDef extends BaseStepDef {
         scenarioScopeState.filename = null;
         scenarioScopeState.batchId = null;
         scenarioScopeState.response = null;
+        // the state outlives the scenario: a GovStack scenario's institution and programme sent the next scenario's
+        // batch down the GovStack flow, which has no de-duplication (BD-017)
+        scenarioScopeState.registeringInstituteId = null;
+        scenarioScopeState.programId = null;
     }
 
     public BatchRequestDTO mockBatchTransactionRequestDTO(String paymentMode) {
