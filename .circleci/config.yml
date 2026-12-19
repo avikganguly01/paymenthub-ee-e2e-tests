@@ -51,6 +51,20 @@ commands:
             docker buildx inspect --bootstrap
 
 jobs:
+  # PHEE-560: every branch commit, and so every pull request, builds mock-payment-schema (its tests, checkstyle
+  # and spotless) and checks integration-test (compile, checkstyle, spotless). integration-test's Cucumber
+  # scenarios need a deployed Payment Hub, so they don't run here. The branch image (and latest) waits for it;
+  # tag images don't.
+  test:
+    executor: java-executor
+    steps:
+      - checkout
+      - run:
+          name: Build and test (PHEE-560)
+          command: ./gradlew clean :mock-payment-schema:build :integration-test:build -x :integration-test:test
+      - store_test_results:
+          path: mock-payment-schema/build/test-results
+
   build_and_push_tag_image:
     executor: java-executor
     steps:
@@ -131,6 +145,11 @@ workflows:
   version: 2
   build-and-push-pipeline:
     jobs:
+      # PHEE-560: tests on every branch commit, which covers pull requests
+      - test:
+          filters:
+            tags:
+              ignore: /.*/
       - build_and_push_tag_image:
           filters:
             tags:
@@ -140,6 +159,9 @@ workflows:
           context:
             - DOCKER
       - build_and_push_branch_image:
+          # PHEE-560: no branch image (nor latest, which needs it) without passing tests
+          requires:
+            - test
           filters:
             tags:
               ignore: /.*/
