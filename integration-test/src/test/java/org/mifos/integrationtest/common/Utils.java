@@ -73,7 +73,8 @@ public final class Utils {
     }
 
     public static String getAbsoluteFilePathToResource(String fileName) {
-        return "src/test/java/resources/batch_demo_csv/" + fileName;
+        // the copy this scenario sends, when the deployment needs one (BatchCsvFiles)
+        return BatchCsvFiles.path(fileName, "src/test/java/resources/batch_demo_csv/" + fileName);
     }
 
     public static RequestSpecification getRequestType(String requestType) {
