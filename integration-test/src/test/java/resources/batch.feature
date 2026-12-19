@@ -159,6 +159,8 @@ Feature: Batch Details API test
     And I am able to parse batch transactions response
     And I fetch batch ID from batch transaction API's response
 #    Then I will sleep for 15000 millisecond
+    When I call the operations-app auth endpoint with username: "mifos" and password: "password"
+    Then I should get a valid token
     When I call the batch summary API with expected status of 200 with total 10 txns
     Then I am able to parse batch summary response
     And Status of transaction is "COMPLETED"
@@ -263,6 +265,8 @@ Feature: Batch Details API test
     And I am able to parse batch transactions response
     And I fetch batch ID from batch transaction API's response
 #    Then I will sleep for 10000 millisecond
+    When I call the operations-app auth endpoint with username: "mifos" and password: "password"
+    Then I should get a valid token
     And I call the batch details API with expected status of 200 with total 3 txns
     Then I should get transactions with note set as "Duplicate transaction"
     And All the duplicate transaction should have status as Failed
