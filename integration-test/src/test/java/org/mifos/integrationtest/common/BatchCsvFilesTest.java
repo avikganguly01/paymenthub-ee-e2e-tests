@@ -64,4 +64,10 @@ class BatchCsvFilesTest {
 
         assertThat(Files.readString(copy)).isEqualTo("payer_identifier_type,payer_identifier\r\nMSISDN,0413356886\r\n");
     }
+
+    /** BD-012 sends a raw body, with no file: path(null, ...) threw from the map lookup. */
+    @Test
+    void aScenarioWithoutAFileGetsTheOriginalPath() {
+        assertThat(BatchCsvFiles.path(null, "resources/null")).isEqualTo("resources/null");
+    }
 }

@@ -58,9 +58,12 @@ public final class BatchCsvFiles {
         PREPARED.put(fileName, copy);
     }
 
-    /** The file to read or send for {@code fileName}: the prepared copy, or {@code original}. */
+    /**
+     * The file to read or send for {@code fileName}: the prepared copy, or {@code original}. A scenario that sends a
+     * raw body has no file name.
+     */
     public static String path(String fileName, String original) {
-        Path copy = PREPARED.get(fileName);
+        Path copy = fileName == null ? null : PREPARED.get(fileName);
         return copy == null ? original : copy.toString();
     }
 
