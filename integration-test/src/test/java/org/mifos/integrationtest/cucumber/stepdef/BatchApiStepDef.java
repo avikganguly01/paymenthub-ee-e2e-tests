@@ -48,6 +48,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.mifos.connector.common.operations.dto.Transfer;
 import org.mifos.connector.common.operations.type.TransferStatus;
+import org.mifos.integrationtest.common.BatchCsvFiles;
 import org.mifos.integrationtest.common.Utils;
 import org.mifos.integrationtest.common.dto.BatchRequestDTO;
 import org.mifos.integrationtest.common.dto.Party;
@@ -99,6 +100,7 @@ public class BatchApiStepDef extends BaseStepDef {
     @Given("I have the demo csv file {string}")
     public void setFilename(String filename) {
         scenarioScopeState.filename = filename;
+        BatchCsvFiles.prepare(filename, "src/test/java/resources/batch_demo_csv/" + filename);
         File f = new File(Utils.getAbsoluteFilePathToResource(scenarioScopeState.filename));
         assertThat(f.exists()).isTrue();
         assertThat(scenarioScopeState.filename).isNotEmpty();
@@ -548,6 +550,10 @@ public class BatchApiStepDef extends BaseStepDef {
         scenarioScopeState.filename = null;
         scenarioScopeState.batchId = null;
         scenarioScopeState.response = null;
+        // the state outlives the scenario: a GovStack scenario's institution and programme sent the next scenario's
+        // batch down the GovStack flow, which has no de-duplication (BD-017)
+        scenarioScopeState.registeringInstituteId = null;
+        scenarioScopeState.programId = null;
     }
 
     public BatchRequestDTO mockBatchTransactionRequestDTO(String paymentMode) {

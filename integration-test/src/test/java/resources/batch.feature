@@ -67,7 +67,8 @@ Feature: Batch Details API test
       And I generate signature
       When I call the batch transactions endpoint with expected status of 400 without payload
       Then I should get non empty response
-      And I should have "errorInformation" and "File not uploaded" in response
+      # a Type: CSV request with no multipart body; before PHEE-515 every intake error said "File not uploaded"
+      And I should have "errorInformation" and "Type mismatch" in response
 
   @commonExtended @gov @batch-teardown
   Scenario: BD-006 Batch transaction API Test for Synchronous File Validation with invalid file
@@ -158,6 +159,8 @@ Feature: Batch Details API test
     And I am able to parse batch transactions response
     And I fetch batch ID from batch transaction API's response
 #    Then I will sleep for 15000 millisecond
+    When I call the operations-app auth endpoint with username: "mifos" and password: "password"
+    Then I should get a valid token
     When I call the batch summary API with expected status of 200 with total 10 txns
     Then I am able to parse batch summary response
     And Status of transaction is "COMPLETED"
@@ -190,6 +193,8 @@ Feature: Batch Details API test
     And I am able to parse batch transactions response
     And I fetch batch ID from batch transaction API's response
 #    Then I will sleep for 10000 millisecond
+    When I call the operations-app auth endpoint with username: "mifos" and password: "password"
+    Then I should get a valid token
     When I call the batch aggregate API with expected status of 200 with total 3 txns
     Then I should get non empty response
     Then I am able to parse batch summary response
@@ -260,13 +265,16 @@ Feature: Batch Details API test
     And I am able to parse batch transactions response
     And I fetch batch ID from batch transaction API's response
 #    Then I will sleep for 10000 millisecond
+    When I call the operations-app auth endpoint with username: "mifos" and password: "password"
+    Then I should get a valid token
     And I call the batch details API with expected status of 200 with total 3 txns
     Then I should get transactions with note set as "Duplicate transaction"
     And All the duplicate transaction should have status as Failed
 
   @commonExtended @gov
   Scenario: BA-001 Batch Authorization API test
-    Given I will start the mock server
+    Given I have tenant as "paymentBB2"
+    And I will start the mock server
     And I can register the stub with "/authorization/callback" endpoint for "POST" request with status of 200
     Then I will update the  mock server and register stub as done
     When I create an AuthorizationRequest for Batch Authorization with batch ID as "1234", payerIdentifier as "5678", currency as "USD" and amount as "30"
