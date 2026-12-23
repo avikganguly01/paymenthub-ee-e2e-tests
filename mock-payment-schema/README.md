@@ -42,3 +42,18 @@ Use below command to execute the spotless apply.
 ```shell
 ./gradlew :mock-payment-schema:spotlessApply
 ```
+
+## BPMN flows (test tooling)
+
+`bpmn/` holds the two flows that `mockFlowTest.feature` drives through this module's
+demo-scheme workers:
+
+- `minimal_mock_fund_transfer-DFSPID.bpmn` (MFT-001);
+- `minimal_mock_fund_transfer_account_lookup-DFSPID.bpmn` (the account-lookup scenario;
+  its `accountLookup` jobs come from identity-account-mapper).
+
+They are test tooling, used by the Cucumber suite and by the lite edition
+(mifos-gazelle `src/deployer/lite/`). Gazelle does not deploy them (GAZ-392, PHEE-436).
+Both are restored unchanged from mifos-gazelle commit `8fbf2f8~1`, where they lived in
+`orchestration/feel/`. Deployed the way zeebe-ops deploys a `-DFSPID` file, the process id
+becomes `minimal_mock_fund_transfer-<tenant>`.
